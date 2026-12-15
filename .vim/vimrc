@@ -92,8 +92,14 @@ set timeoutlen=250
 
 " make backspace key more powerful
 set backspace=indent,eol,start
-" pasta without indent
-set pastetoggle=<F10>
+" pasta without indent. Neovim removed 'pastetoggle' in 0.10: it handles
+" bracketed paste itself, so paste mode is rarely needed there.
+if has('nvim')
+  nnoremap <F10> <Cmd>set paste!<CR>
+  inoremap <F10> <Cmd>set paste!<CR>
+else
+  set pastetoggle=<F10>
+endif
 
 " tab and indent stuff
 set shiftwidth=4
