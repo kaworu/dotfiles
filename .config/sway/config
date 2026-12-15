@@ -330,4 +330,13 @@ include /etc/sway/config.d/*
 
 # autostart services programs on startup.
 exec --no-startup-id ~/.config/sway/autostart.sh
-exec --no-startup-id /usr/libexec/xdg-desktop-portal -r
+# Bring up graphical-session.target: the portal backends are Requisite= on
+# it, and swaync.service is WantedBy= it. The import repeats the one in
+# /etc/sway/config.d/50-systemd-user.conf, but chained here so the target
+# can't start before WAYLAND_DISPLAY reaches systemd (execs run in parallel).
+exec --no-startup-id systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP && systemctl --user start sway-session.target
+# The systemd user instance outlives the sway session: stop the target on
+# exit, or the portals keep running against a dead display and the next
+# session (sway or niri) inherits them along with a stale SWAYSOCK. The
+# "|| true" is for when sway dies without sending the event: swaymsg fails.
+exec --no-startup-id swaymsg -t subscribe '["shutdown"]' || true && systemctl --user stop sway-session.target && systemctl --user unset-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
