@@ -56,3 +56,8 @@ hide_when_typing = true
 [window]
 # Window title
 title = "Terminal"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
