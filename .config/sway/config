@@ -261,9 +261,10 @@ mode "resize" {
 bindsym $mod+r mode "resize"
 
 # see https://wiki.archlinux.org/index.php/I3#Shutdown,_reboot,_lock_screen
-set $mode_system System: (l)ock, (r)estart, (e)xit, (s)uspend, (Shift+r)eboot, (Shift+s)hutdown
+set $mode_system System: (l)ock, (o)ff, (r)eload, (e)xit, (s)uspend, (Shift+r)eboot, (Shift+s)hutdown
 mode "$mode_system" {
     bindsym l       exec --no-startup-id swaylock --daemonize, mode "default"
+    bindsym o       exec --no-startup-id pkill -USR1 swayidle, mode "default"
     bindsym r       reload
     bindsym e       exit
     bindsym s       exec --no-startup-id systemctl suspend,     mode "default"
