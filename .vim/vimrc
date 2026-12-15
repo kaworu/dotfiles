@@ -293,3 +293,49 @@ elseif s:uname == "Darwin"
     " https://www.reddit.com/r/vim/comments/a4yzyt/g_characters_prefixing_directory_and_file_names/
     let g:NERDTreeNodeDelimiter = "\u00a0"
 endif
+
+" C and C++: clangd through Neovim's built-in LSP client (Neovim 0.11+).
+" Neovim's default keys once clangd runs on a buffer: CTRL-] definition,
+" grr references, grn rename, gri implementation, gra code action,
+" gO symbols in the file, K hover, CTRL-S signature help (insert mode),
+" [d and ]d diagnostics, CTRL-X CTRL-O completion.
+" clangd needs the project's compile flags: a compile_commands.json, from
+" `bear -- make` or CMake's -DCMAKE_EXPORT_COMPILE_COMMANDS=ON, or a
+" compile_flags.txt with one flag per line.
+if has('nvim-0.11')
+lua << EOF
+vim.lsp.config('clangd', {
+  cmd = { 'clangd' },
+  filetypes = { 'c', 'cpp' },
+  root_markers = { 'compile_commands.json', 'compile_flags.txt', '.git' },
+})
+vim.lsp.enable('clangd')
+
+-- clangd extension: open the header for a source file, or the other way round.
+local function switch_source_header()
+  local client = vim.lsp.get_clients({ bufnr = 0, name = 'clangd' })[1]
+  local params = vim.lsp.util.make_text_document_params(0)
+  client:request('textDocument/switchSourceHeader', params, function(err, uri)
+    if err then
+      vim.notify(err.message, vim.log.levels.ERROR)
+    elseif not uri then
+      vim.notify('clangd found no matching source or header', vim.log.levels.INFO)
+    else
+      vim.cmd.edit(vim.uri_to_fname(uri))
+    end
+  end, 0)
+end
+
+vim.api.nvim_create_autocmd('LspAttach', {
+  callback = function(args)
+    local buffer = args.buf
+    vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = buffer, desc = 'Go to definition' })
+    vim.keymap.set('n', '<leader>c', vim.lsp.buf.incoming_calls, { buffer = buffer, desc = 'List callers' })
+    if vim.lsp.get_client_by_id(args.data.client_id).name == 'clangd' then
+      vim.api.nvim_buf_create_user_command(buffer, 'ClangdSwitchSourceHeader', switch_source_header, {})
+      vim.keymap.set('n', '<leader>a', switch_source_header, { buffer = buffer, desc = 'Switch source/header' })
+    end
+  end,
+})
+EOF
+endif
