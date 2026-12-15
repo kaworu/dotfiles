@@ -166,6 +166,7 @@ alias :q="exit"
 alias tmux="tmux -2 -u"
 alias less="less -Rc"
 alias cdtmp='cd "$(mktemp -d)"'
+alias imv="imv-wayland"
 # fzf
 [ -d ~/.local/fzf/bin ] && export PATH="$HOME/.local/fzf/bin:$PATH"
 if command -v fzf > /dev/null; then
