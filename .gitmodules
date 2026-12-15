@@ -16,9 +16,6 @@
 [submodule ".vim/pack/vendor/start/nerdtree"]
 	path = .vim/pack/vendor/start/nerdtree
 	url = https://github.com/scrooloose/nerdtree.git
-[submodule ".vim/pack/vendor/start/taglist"]
-	path = .vim/pack/vendor/start/taglist
-	url = https://github.com/JimiSmith/vim-taglist.git
 [submodule ".vim/pack/vendor/start/fzf"]
 	path = .vim/pack/vendor/start/fzf
 	url = https://github.com/junegunn/fzf.vim.git
