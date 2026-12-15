@@ -1,0 +1,12 @@
+#!/bin/sh
+# System menu for niri, which has no binding modes like sway's $mode_system.
+
+choice=$(printf '%s\n' lock exit suspend reboot shutdown | fuzzel --dmenu --prompt 'System: ') || exit 0
+
+case "$choice" in
+    lock)     swaylock --daemonize ;;
+    exit)     niri msg action quit --skip-confirmation ;;
+    suspend)  systemctl suspend ;;
+    reboot)   systemctl reboot ;;
+    shutdown) systemctl poweroff -i ;;
+esac

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Move the focused column right. When it crosses onto the screen to the right,
+# put it first there, next to the edge it came from: niri adds it at the end.
+# See https://github.com/niri-wm/niri/discussions/3643
+
+# The first line of `niri msg focused-output` names the screen.
+before=$(niri msg focused-output | head -n 1)
+niri msg action move-column-right-or-to-monitor-right
+after=$(niri msg focused-output | head -n 1)
+
+if [ "$before" != "$after" ]; then
+    niri msg action move-column-to-first
+fi

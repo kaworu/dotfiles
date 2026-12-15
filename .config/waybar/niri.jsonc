@@ -1,0 +1,24 @@
+// -*- mode: jsonc -*-
+// Waybar config for niri: the sway config with niri's workspace module.
+// Options set here take precedence over the included file.
+{
+    "include": ["~/.config/waybar/config.jsonc"],
+    "modules-left": [
+        "niri/workspaces"
+    ],
+    // The list from config.jsonc without "custom/scrot": niri takes
+    // screenshots with Alt+S.
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "load",
+        "temperature",
+        "backlight",
+        "battery",
+        "clock",
+        "tray",
+        "power-profiles-daemon",
+        "idle_inhibitor",
+        "custom/notification"
+    ]
+}

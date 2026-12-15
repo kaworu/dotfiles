@@ -1,0 +1,191 @@
+// niri config, translated from ~/.config/sway/config.
+// Reference: https://github.com/niri-wm/niri/wiki
+// niri reloads this file on save; check it with `niri validate`.
+
+input {
+    keyboard {
+        xkb {
+            layout "ch"
+            variant "fr"
+            options "compose:menu"
+        }
+    }
+
+    // Same modifier as sway's `set $mod Mod1`.
+    mod-key "Alt"
+
+    // Focus the window under the mouse, as sway does by default. Never scroll
+    // the view for it, so moving the mouse doesn't shift the layout.
+    focus-follows-mouse max-scroll-amount="0%"
+
+    // Move the mouse to the window the keyboard focuses, so the mouse left on
+    // the old window doesn't take focus back.
+    // warp-mouse-to-focus
+}
+
+// The laptop screen is leftmost. Other screens have no position here, so
+// niri places them to its right.
+output "eDP-1" {
+    scale 1.6
+    position x=0 y=0
+}
+
+// Open the overview by pushing the mouse into the bottom-right corner.
+gestures {
+    hot-corners {
+        bottom-right
+    }
+}
+
+// Don't show the keybinding list at login; Alt+Shift+/ still opens it.
+hotkey-overlay {
+    skip-at-startup
+}
+
+// Ask apps to drop their own title bars, as sway does.
+prefer-no-csd
+
+// Colours are gruvbox, named as in the sway config.
+layout {
+    gaps 0
+    always-center-single-column
+
+    // Let the wallpaper, which sits in the overview backdrop (see the
+    // layer-rule below), show through workspaces.
+    background-color "transparent"
+
+    default-column-width { proportion 0.5; }
+
+    // The focus ring is drawn outside windows, in the gaps, so with no gaps
+    // the border marks focus instead: it is drawn inside each window's space.
+    focus-ring {
+        off
+    }
+
+    // Every window has a border. active-color marks the window with keyboard
+    // focus; inactive-color, for all others, matches the terminal background
+    // so their borders don't show.
+    border {
+        width 3
+        active-color "#d3869b"   // bright_magenta
+        inactive-color "#282828" // dark0
+        urgent-color "#fb4934"   // bright_red
+    }
+
+    tab-indicator {
+        active-color "#83a598"   // bright_blue
+        inactive-color "#928374" // gray
+        urgent-color "#fb4934"   // bright_red
+    }
+}
+
+spawn-sh-at-startup "swaybg -m fill -i ~/.config/sway/wallpapers/background.png"
+spawn-sh-at-startup "waybar -c ~/.config/waybar/niri.jsonc"
+// fcitx5, swaync, gammastep, applets, polkit agent, safeeyes.
+spawn-sh-at-startup "~/.config/sway/autostart.sh"
+// niri turns monitors back on by itself on input, so there is no `resume` command.
+spawn-sh-at-startup r#"swayidle -w timeout 300 'swaylock --daemonize' timeout 600 'niri msg action power-off-monitors' before-sleep 'swaylock --daemonize'"#
+
+// Show the wallpaper behind workspaces in the overview.
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+window-rule {
+    match app-id="^launcher$"
+    open-floating true
+    default-column-width { proportion 0.3; }
+    default-window-height { proportion 0.6; }
+    border {
+        width 10
+    }
+}
+
+// sway matched window_role="PictureInPicture"; Wayland windows have no role,
+// so this matches Firefox's picture-in-picture window by title.
+window-rule {
+    match title="^Picture-in-Picture$"
+    open-floating true
+    border {
+        off
+    }
+}
+
+window-rule {
+    match app-id=r#"(?i)mplayer"#
+    match app-id=r#"(?i)gcr-prompter"#
+    open-floating true
+}
+
+window-rule {
+    match title=r#"^zoom\s?$"#
+    match title=r#"^join\?action=join.*$"#
+    open-floating true
+    open-focused false
+}
+
+binds {
+    // Screens by position, for a laptop with one external screen to its right.
+    Mod+1 { focus-monitor-left; }
+    Mod+2 { focus-monitor-right; }
+    Mod+Shift+1 { move-window-to-monitor-left; }
+    Mod+Shift+2 { move-window-to-monitor-right; }
+
+    // Choose what "niri Dynamic Cast Target" shows in a screen share.
+    Mod+C { set-dynamic-cast-window; }
+    Mod+Shift+C { set-dynamic-cast-monitor; }
+    Mod+Ctrl+C { clear-dynamic-cast-target; }
+
+    Mod+Return { spawn-sh "alacritty msg create-window || alacritty"; }
+    Mod+Q { close-window; }
+    Mod+Space { spawn "fuzzel"; }
+    Mod+N { spawn "swaync-client" "-t" "-sw"; }
+    Mod+M { spawn-sh "~/.config/niri/bin/system-menu"; }
+
+    Mod+H { focus-column-or-monitor-left; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+L { focus-column-or-monitor-right; }
+
+    Mod+Shift+H { move-column-left-or-to-monitor-left; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Shift+L { spawn-sh "~/.config/niri/bin/move-column-right"; }
+
+    // Closest thing to sway's splits: move the window into the
+    // neighbouring column, or out of its own column.
+    Mod+Ctrl+H { consume-or-expel-window-left; }
+    Mod+Ctrl+L { consume-or-expel-window-right; }
+
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Shift+Space { toggle-window-floating; }
+
+    // Replaces sway's resize mode.
+    Mod+R { switch-preset-column-width; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    Mod+S { screenshot show-pointer=false; }
+
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    XF86MonBrightnessUp   { spawn "brightnessctl" "set" "+10%"; }
+    XF86MonBrightnessDown { spawn "brightnessctl" "set" "10%-"; }
+    XF86AudioRaiseVolume  { spawn "pactl" "set-sink-volume" "@DEFAULT_SINK@" "+10%"; }
+    XF86AudioLowerVolume  { spawn "pactl" "set-sink-volume" "@DEFAULT_SINK@" "-10%"; }
+    XF86AudioMute         { spawn "pactl" "set-sink-mute" "@DEFAULT_SINK@" "toggle"; }
+    XF86AudioMicMute      { spawn "pactl" "set-source-mute" "@DEFAULT_SOURCE@" "toggle"; }
+}
+
+animations {
+    slowdown 0.4
+}
+
+// Settings for one machine only, kept out of this shared file.
+include optional=true "local.kdl"

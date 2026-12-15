@@ -1,4 +1,9 @@
 /*
+# Git cannot re-include a path whose parent directory is ignored, so .config
+# itself is re-included and its contents ignored, for the !/.config/... lines
+# below to take effect.
+!/.config/
+/.config/*
 !/.gitconfig
 !/.gitignore
 !/.gitmodules
@@ -38,6 +43,16 @@
 !/.config/waybar
 /.config/sway/wallpapers
 !/.config/sway/wallpapers/padlock.png
+
+!/.config/niri
+# Settings for one machine only, included by config.kdl when present.
+/.config/niri/local.kdl
+# Masks waybar.service, which would start a second waybar in niri.
+!/.config/systemd/
+/.config/systemd/*
+!/.config/systemd/user/
+/.config/systemd/user/*
+!/.config/systemd/user/waybar.service
 
 !/.yabairc
 !/.skhdrc
