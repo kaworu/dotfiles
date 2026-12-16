@@ -209,21 +209,35 @@ filetype plugin indent on
 " Highlight only the first 256 columns of a line: past that, syntax
 " highlighting slows down on files with very long lines, such as JSONL.
 set synmaxcol=256
-if &t_Co == 256
-    set background=dark
-    if &background == "dark"
-        packadd gruvbox
-        let g:gruvbox_italic = 1
-        let g:gruvbox_invert_selection = 0
-        " spell checking hack, see https://github.com/morhetz/gruvbox/issues/175
-        let g:gruvbox_guisp_fallback = "bg"
-        colorscheme gruvbox
-        let g:lightline.colorscheme = 'gruvbox'
-    else
-        packadd papercolor
-        colorscheme PaperColor
-        let g:lightline.colorscheme = 'PaperColor'
+" 'background' is left to the editor, which asks the terminal for its
+" background color; :set background=light or dark switches by hand.
+" gruvbox and catppuccin both follow it, and the editor loads the
+" colorscheme again when it changes.
+
+" Give lightline the theme named after the colorscheme, when there is one.
+" A lightline theme computes its palette once, from 'background' and the
+" colorscheme's colors, so it is read again on every change.
+function! s:LightlineFollow(colorscheme) abort
+    let theme = 'autoload/lightline/colorscheme/' . a:colorscheme . '.vim'
+    if !exists('g:loaded_lightline') || empty(globpath(&runtimepath, theme))
+        return
     endif
+    execute 'runtime ' . theme
+    let g:lightline.colorscheme = a:colorscheme
+    call lightline#init()
+    call lightline#colorscheme()
+    call lightline#update()
+endfunction
+
+if &t_Co == 256
+    packadd gruvbox
+    let g:gruvbox_italic = 1
+    let g:gruvbox_invert_selection = 0
+    " spell checking hack, see https://github.com/morhetz/gruvbox/issues/175
+    let g:gruvbox_guisp_fallback = "bg"
+    autocmd vimrc ColorScheme * call s:LightlineFollow(expand('<amatch>'))
+    colorscheme gruvbox
+    let g:lightline.colorscheme = 'gruvbox'
     packadd lightline
     " since we use lightline, disable a bunch of stuff we don't need.
     set noruler

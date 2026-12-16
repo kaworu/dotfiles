@@ -46,11 +46,6 @@
 [submodule ".vim/pack/vendor/opt/gruvbox"]
 	path = .vim/pack/vendor/opt/gruvbox
 	url = https://github.com/gruvbox-community/gruvbox.git
-[submodule ".vim/pack/vendor/opt/papercolor"]
-	path = .vim/pack/vendor/opt/papercolor
-	url = https://github.com/NLKNguyen/papercolor-theme.git
-
-# Git
 [submodule ".vim/pack/vendor/start/fugitive"]
 	path = .vim/pack/vendor/start/fugitive
 	url = https://github.com/tpope/vim-fugitive.git
@@ -131,3 +126,6 @@
 [submodule ".vim/pack/vendor/start/rhubarb"]
 	path = .vim/pack/vendor/start/rhubarb
 	url = https://github.com/tpope/vim-rhubarb.git
+[submodule ".vim/pack/vendor/start/catppuccin"]
+	path = .vim/pack/vendor/start/catppuccin
+	url = https://github.com/catppuccin/vim.git
