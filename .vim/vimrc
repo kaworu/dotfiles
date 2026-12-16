@@ -239,6 +239,15 @@ if &t_Co == 256
     " spell checking hack, see https://github.com/morhetz/gruvbox/issues/175
     let g:gruvbox_guisp_fallback = "bg"
     autocmd vimrc ColorScheme * call s:LightlineFollow(expand('<amatch>'))
+    " Neovim 0.11 combines the highlight groups of the statusline with
+    " StatusLine and StatusLineNC. gruvbox gives those 'reverse', which swaps
+    " the colors of every lightline group. lightline draws the whole
+    " statusline, so the attribute only gets in the way.
+    " https://github.com/gruvbox-community/gruvbox/issues/200
+    if has('nvim-0.11')
+        autocmd vimrc ColorScheme * highlight StatusLine cterm=NONE gui=NONE
+                    \ | highlight StatusLineNC cterm=NONE gui=NONE
+    endif
     colorscheme gruvbox
     let g:lightline.colorscheme = 'gruvbox'
     packadd lightline
