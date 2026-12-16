@@ -64,8 +64,12 @@ set scrolljump=1
 " Start diff mode with vertical splits
 set diffopt+=vertical
 
-" completion menu
-set completeopt=longest,menu,preview
+" completion menu, shown even for one match, with nothing inserted until a
+" match is chosen, and the match's details in a popup where there is one.
+set completeopt=menuone,noselect
+if has('nvim-0.11') || has('popupwin')
+    set completeopt+=popup
+endif
 
 " file format & encoding stuff
 set fileencodings=utf-8,latin1,default
@@ -298,7 +302,7 @@ endif
 " Neovim's default keys once clangd runs on a buffer: CTRL-] definition,
 " grr references, grn rename, gri implementation, gra code action,
 " gO symbols in the file, K hover, CTRL-S signature help (insert mode),
-" [d and ]d diagnostics, CTRL-X CTRL-O completion.
+" [d and ]d diagnostics. Completion from clangd opens as you type.
 " clangd needs the project's compile flags: a compile_commands.json, from
 " `bear -- make` or CMake's -DCMAKE_EXPORT_COMPILE_COMMANDS=ON, or a
 " compile_flags.txt with one flag per line.
@@ -334,6 +338,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
     if vim.lsp.get_client_by_id(args.data.client_id).name == 'clangd' then
       vim.api.nvim_buf_create_user_command(buffer, 'ClangdSwitchSourceHeader', switch_source_header, {})
       vim.keymap.set('n', '<leader>a', switch_source_header, { buffer = buffer, desc = 'Switch source/header' })
+      vim.lsp.completion.enable(true, args.data.client_id, buffer, { autotrigger = true })
+      -- The runtime's C ftplugin sets ccomplete, which reads a tags file.
+      vim.bo[buffer].omnifunc = 'v:lua.vim.lsp.omnifunc'
     end
   end,
 })
