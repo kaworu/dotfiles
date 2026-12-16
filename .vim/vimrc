@@ -206,9 +206,12 @@ let g:lightline = {
     \ }
 syntax enable
 filetype plugin indent on
-" Highlight only the first 256 columns of a line: past that, syntax
-" highlighting slows down on files with very long lines, such as JSONL.
-set synmaxcol=256
+" In Vim, highlight only the first 256 columns of a line: past that, its
+" syntax highlighting slows down on files with very long lines, such as
+" JSONL. Neovim is fast enough to keep its default of 3000.
+if !has('nvim')
+    set synmaxcol=256
+endif
 " 'background' is left to the editor, which asks the terminal for its
 " background color; :set background=light or dark switches by hand.
 " gruvbox and catppuccin both follow it, and the editor loads the
