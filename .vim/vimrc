@@ -1,6 +1,10 @@
-set nocompatible
 set mouse=
-let s:uname = substitute(system('uname'), "\n", "", "")
+
+" Every autocmd of this file is in this group, cleared here so that
+" sourcing the file again does not add each autocmd a second time.
+augroup vimrc
+    autocmd!
+augroup END
 
 " disable modelines.
 set nomodeline
@@ -27,16 +31,17 @@ set shortmess=aoOtTI
 
 " whitespaces highlighting
 set list
-if (&termencoding ==# 'utf-8' || &encoding ==# 'utf-8') && version >= 700
-  let &showbreak="↪ "
-  let &listchars="tab:←-,trail:•,extends:⇉,precedes:⇇,nbsp:␣"
+if &encoding ==# 'utf-8'
+  let &showbreak = "↪ "
+  let &listchars = "tab:←-,trail:•,extends:⇉,precedes:⇇,nbsp:␣"
 else
-  let showbreak="> "
+  let &showbreak = "> "
   set listchars=tab:>-,trail:~,extends:>,precedes:<,nbsp:_
 endif
-" see https://vi.stackexchange.com/a/19821
-autocmd BufNewFile,BufRead * call matchadd('SpecialKey', '\s\+')
-autocmd BufNewFile,BufRead * call matchadd('NonText', '\n\+')
+" Vim draws the tab, trail and nbsp characters of 'listchars' in SpecialKey,
+" Neovim in Whitespace; link the two so both editors show the same colors.
+" Vim has no Whitespace group, so the link changes nothing there.
+autocmd vimrc ColorScheme * highlight! link Whitespace SpecialKey
 
 " highlight search
 set hlsearch
@@ -70,8 +75,6 @@ set fileformats=unix
 " " max line count for each registers,
 " h disable hlsearch when loading the viminfo file.
 set viminfo='128,\"512,h
-" : commands and search patterns history.
-set history=128
 
 " disable swap files and backups.
 set noswapfile
@@ -100,7 +103,6 @@ set expandtab
 set smarttab
 set autoindent
 set preserveindent
-set smartindent
 
 " visual mode may be positioned at eol and include the character under the
 " cursor.
@@ -139,12 +141,12 @@ map <S-Tab> <C-w>W
 " english spell check by default (:set spell)
 setlocal spelllang=en
 
-autocmd FileType text setlocal textwidth=78
-autocmd FileType man    set nolist
+autocmd vimrc FileType text setlocal textwidth=78
+autocmd vimrc FileType man  set nolist
 " When editing a file, always jump to the last known cursor position.
 " Don't do it when the position is invalid or when inside an event handler
 " (happens when dropping a file on gvim).
-autocmd BufReadPost *
+autocmd vimrc BufReadPost *
             \ if line("'\"") > 0 && line("'\"") <= line("$") |
             \   execute "normal! g`\"" |
             \ endif
@@ -154,7 +156,7 @@ autocmd BufReadPost *
 " If we find <+HEADERNAME+> replace it by the filename uppercase with .
 "       replaced by _ (foo.h become FOO_H).
 " If we find <+CLASSNAME+> replace it by the filename without the extensions.
-autocmd BufNewFile *
+autocmd vimrc BufNewFile *
             \ let skel = $HOME . "/.vim/skeletons/skel." . expand("%:e") |
             \ if filereadable(skel) |
             \   execute "silent! 0read " . skel |
@@ -184,12 +186,13 @@ let g:lightline = {
     \   'charvaluehex': '0x%B'
     \ },
     \ }
-syntax sync minlines=256
 syntax enable
 filetype plugin indent on
+" Highlight only the first 256 columns of a line: past that, syntax
+" highlighting slows down on files with very long lines, such as JSONL.
+set synmaxcol=256
 if &t_Co == 256
     set background=dark
-    set synmaxcol=256
     if &background == "dark"
         packadd gruvbox
         let g:gruvbox_italic = 1
@@ -228,8 +231,6 @@ if has("termguicolors")
     let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
 endif
 
-" Load all packages on Vim >= 8
-packloadall
 " part of ViM 8.2 runtime
 packadd matchit
 
@@ -239,10 +240,9 @@ let g:gist_show_privates = 1
 
 " fzf
 set runtimepath^=~/.local/fzf
-let g:fzf_command_prefix = 'Fzf'
 let g:fzf_layout = { 'down': '~80%' }
 let g:fzf_preview_window = 'down:60%'
-nmap <C-j> :GitFiles<return>
+nnoremap <C-j> :GitFiles<return>
 
 " <C-k> for searching (also selection in visual mode).
 let s:searchopts = '--column --line-number --color=always'
@@ -258,13 +258,13 @@ if executable('fzf') && executable('rg')
         \ call fzf#vim#grep(printf('%s %s -- %s', s:rg, s:searchopts, shellescape(<q-args>)), 1, fzf#vim#with_preview(), <bang>0)
     command! -bang -nargs=* RipGrepWord
         \ call fzf#vim#grep(printf('%s --word-regexp %s -- %s', s:rg, s:searchopts, shellescape(<q-args>)), 1, fzf#vim#with_preview(), <bang>0)
-    nmap <C-k> :RipGrep 
+    nnoremap <C-k> :RipGrep<Space>
     vnoremap <C-k> y:RipGrepWord <C-r>0<return>
 elseif executable('fzf')
-    nmap <C-k> :FzfGitGrep 
+    nnoremap <C-k> :FzfGitGrep<Space>
     vnoremap <C-k> y:FzfGitGrepWord <C-r>0<return>
 else " use fugitive
-    nmap <C-k> :Ggrep 
+    nnoremap <C-k> :Ggrep<Space>
     vnoremap <C-k> y:silent Ggrep <C-r>0<return>:copen<return>:redraw!<return>
 endif
 
@@ -272,10 +272,10 @@ endif
 let NERDTreeShowHidden=1
 " combine NERDTreeFind with NERDTreeToggle,
 " see https://stackoverflow.com/a/33465522
-nmap <F2> :NERDTreeToggle %<return>
+nnoremap <F2> :NERDTreeToggle %<return>
 
 " per OS hacks.
-if s:uname == "Darwin"
+if has('mac')
     " https://www.reddit.com/r/vim/comments/a4yzyt/g_characters_prefixing_directory_and_file_names/
     let g:NERDTreeNodeDelimiter = "\u00a0"
 endif
