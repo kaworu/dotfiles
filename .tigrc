@@ -1,0 +1,141 @@
+# gruvbox dark for tig, in the 256-color numbers of gruvbox.vim:
+#
+#   235 dark0  #282828   223 light1 #ebdbb2      bright           neutral
+#   237 dark1  #3c3836   246 light4 #a89984   167 #fb4934 red    124 #cc241d
+#   239 dark2  #504945   245 gray   #928374   142 #b8bb26 green  106 #98971a
+#   241 dark3  #665c54                        214 #fabd2f yellow 172 #d79921
+#   243 dark4  #7c6f64                        109 #83a598 blue    66 #458588
+#                                             175 #d3869b purple 132 #b16286
+#                                             108 #8ec07c aqua    72 #689d6a
+#                                             208 #fe8019 orange 166 #d65d0e
+#
+# Text uses the bright colors, as gruvbox does on a dark background, the
+# title bars the greys and the cursor line purple. The numbers avoid the terminal's first 16
+# colors, so bold never turns a color into another one.
+
+# The views
+color default            default default normal
+color cursor             235 175 bold
+color cursor-blur        223 132
+color search-result      235 214
+color title-focus        235 246 bold
+color title-blur         223 241
+color status             142 default
+color delimiter          175 default
+color overflow           167 default
+color header             214 default
+color section            108 default
+color line-number        243 default
+color id                 175 default
+color date               109 default
+color mode               108 default
+color directory          214 default
+color file               default default
+color grep.file          109 default
+color file-size          default default
+color graph-commit       109 default
+color help-group         109 default
+color help-action        214 default
+
+# Commit list: the commit, and the labels of its refs
+color main-commit        default default
+color main-annotated     default default bold
+color main-head          208 default bold
+color main-ref           108 default
+color main-tracked       214 default bold
+color main-remote        214 default
+color main-tag           175 default bold
+color main-local-tag     175 default
+color main-stash         109 default
+color main-note          109 default
+color main-prefetch      109 default
+color main-other         109 default
+color main-replace       108 default
+
+# Status view flags
+color stat-none          default default
+color stat-staged        142 default
+color stat-unstaged      167 default
+color stat-untracked     245 default
+
+# Authors and branches, one color each in turn
+color palette-0          175 default
+color palette-1          214 default
+color palette-2          108 default
+color palette-3          142 default
+color palette-4          109 default
+color palette-5          208 default
+color palette-6          167 default
+color palette-7          132 default
+color palette-8          172 default
+color palette-9          72  default
+color palette-10         106 default
+color palette-11         66  default
+color palette-12         166 default
+color palette-13         223 default
+
+# Diffs, with the colors of gruvbox's diff syntax in Vim
+color diff-stat          109 default
+color diff-add-highlight 142 default standout
+color diff-del-highlight 167 default standout
+color "diff --"          208 default
+color "diff-tree "       109 default
+color "index "           245 default
+color "--- "             208 default
+color "+++ "             208 default
+color "---"              245 default
+color "@@"               109 default
+color "+"                142 default
+color " +"               142 default
+color "-"                167 default
+color " -"               167 default
+color "\ No newline at end of file" 245 default
+color "old mode "        214 default
+color "new mode "        214 default
+color "new file mode "   214 default
+color "deleted file mode " 214 default
+color "copy from "       214 default
+color "copy to "         214 default
+color "rename from "     214 default
+color "rename to "       214 default
+color "similarity "      214 default
+color "dissimilarity "   214 default
+
+# Commit headers
+color "commit "          214 default
+color "parent "          109 default
+color "tree "            109 default
+color "author "          108 default
+color "committer "       175 default
+color "Merge: "          109 default
+color "Author: "         108 default
+color "Commit: "         175 default
+color "Tagger: "         175 default
+color "Date: "           245 default
+color "AuthorDate: "     245 default
+color "CommitDate: "     245 default
+color "TaggerDate: "     245 default
+color "Refs: "           208 default
+color "Reflog: "         208 default
+color "Reflog message: " 214 default
+color "stash@{"          175 default
+
+# Trailers, which git indents by four spaces in the pager
+color "    Signed-off-by:"       245 default
+color "    Acked-by:"            245 default
+color "    Reviewed-by:"         245 default
+color "    Helped-by:"           245 default
+color "    Reported-by:"         245 default
+color "    Mentored-by:"         245 default
+color "    Suggested-by:"        245 default
+color "    Cc:"                  245 default
+color "    Noticed-by:"          245 default
+color "    Tested-by:"           245 default
+color "    Improved-by:"         245 default
+color "    Thanks-to:"           245 default
+color "    Based-on-patch-by:"   245 default
+color "    Contributions-by:"    245 default
+color "    Co-authored-by:"      245 default
+color "    Requested-by:"        245 default
+color "    Original-patch-by:"   245 default
+color "    Inspired-by:"         245 default
