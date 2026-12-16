@@ -1,7 +1,18 @@
 #!/bin/sh
 # System menu for niri, which has no binding modes like sway's $mode_system.
+#
+# Each entry is "label\0icon\037icon-name", fuzzel's dmenu syntax for an icon;
+# fuzzel prints back only the label.
 
-choice=$(printf '%s\n' lock off exit suspend reboot shutdown | fuzzel --dmenu --prompt 'System: ') || exit 0
+entries='lock\0icon\037system-lock-screen
+off\0icon\037preferences-desktop-screensaver
+exit\0icon\037system-log-out
+suspend\0icon\037weather-clear-night-symbolic
+reboot\0icon\037system-reboot
+shutdown\0icon\037system-shutdown
+'
+
+choice=$(printf "$entries" | fuzzel --dmenu --prompt 'System ❯ ' --lines 6 --width 20) || exit 0
 
 case "$choice" in
     lock)     swaylock --daemonize ;;
