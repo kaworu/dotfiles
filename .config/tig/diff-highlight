@@ -1,0 +1,8 @@
+#!/bin/sh
+# tig runs this to highlight the changed characters within changed lines.
+#
+# Debian and Ubuntu ship git's diff-highlight without the execute bit, so
+# tig can't run it directly. tig falls back to perl for a path ending in
+# diff-highlight.perl, but up to 2.6.1 it passes perl the script's
+# directory instead of the script (fixed by https://github.com/jonas/tig/pull/1462).
+exec perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight "$@"

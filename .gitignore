@@ -8,6 +8,7 @@
 !/.gitignore
 !/.gitmodules
 !/.tigrc
+!/.config/tig/
 
 !/.vim
 /.vim/.netrwhist

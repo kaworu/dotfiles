@@ -74,6 +74,10 @@ color palette-11         66  default
 color palette-12         166 default
 color palette-13         223 default
 
+# Highlight the changed characters within a changed line, with the
+# diff-add-highlight and diff-del-highlight colors below.
+set diff-highlight = ~/.config/tig/diff-highlight
+
 # Diffs, with the colors of gruvbox's diff syntax in Vim
 color diff-stat          109 default
 color diff-add-highlight 142 default standout
