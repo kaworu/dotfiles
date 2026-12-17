@@ -201,5 +201,12 @@ animations {
     slowdown 0.4
 }
 
+// Focus a window when another app activates it, e.g. Firefox when a link is
+// clicked in Slack. Those apps pass on an activation token that niri rejects
+// by default, so the window would only be marked urgent.
+debug {
+    honor-xdg-activation-with-invalid-serial
+}
+
 // Settings for one machine only, kept out of this shared file.
 include optional=true "local.kdl"
