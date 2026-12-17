@@ -62,13 +62,14 @@ layout {
         off
     }
 
-    // Every window has a border. active-color marks the window with keyboard
-    // focus; inactive-color, for all others, matches the terminal background
-    // so their borders don't show.
+    // Every window has a visible border so adjacent terminals are easy to tell
+    // apart. active-color marks the window with keyboard focus; inactive-color,
+    // a dark gray a few steps above the terminal background, outlines all the
+    // others.
     border {
         width 3
         active-color "#d3869b"   // bright_magenta
-        inactive-color "#282828" // dark0
+        inactive-color "#504945" // dark2
         urgent-color "#fb4934"   // bright_red
     }
 
@@ -110,6 +111,19 @@ window-rule {
     border {
         off
     }
+}
+
+// Terminals are slightly see-through, a little more when unfocused. This
+// fades the whole window, text included, not only its background. The
+// focused rule comes second so it overrides the first.
+window-rule {
+    match app-id="^Alacritty$"
+    opacity 0.92
+}
+
+window-rule {
+    match app-id="^Alacritty$" is-focused=true
+    opacity 0.96
 }
 
 window-rule {
