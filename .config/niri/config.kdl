@@ -30,10 +30,10 @@ output "eDP-1" {
     position x=0 y=0
 }
 
-// Open the overview by pushing the mouse into the bottom-right corner.
+// Open the overview by pushing the mouse into the top-right corner.
 gestures {
     hot-corners {
-        bottom-right
+        top-right
     }
 }
 
